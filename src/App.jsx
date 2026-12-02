@@ -7,11 +7,11 @@
 // ============================================================
 
 import { useState, useEffect, useRef } from "react";
-import { HashRouter, Routes, Route, Link, useParams, useNavigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, useParams, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
-import { siteInfo, ui, about, researchAreas, projects, team, publications, contact } from "./data.js";
+import { siteInfo, ui, about, researchAreas, projects, team, publications, contact, heroPanel, freshwaterStocks, news } from "./data.js";
 
-const SECTIONS = ["home","about","research","projects","team","contact"];
+const SECTIONS = ["home","about","research","projects","news","team","contact"];
 const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
 // Arctic Light color palette
@@ -39,13 +39,39 @@ function MD({ children, size = "normal" }) {
       li: ({ children }) => <li style={{ marginBottom: 6 }}>{children}</li>,
       strong: ({ children }) => <strong style={{ color: C.accent, fontWeight: 600 }}>{children}</strong>,
       em: ({ children }) => <em style={{ color: C.inkMid, fontStyle: "italic" }}>{children}</em>,
+      a: ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" style={{ color: C.accent, textDecoration: "underline" }}>{children}</a>,
     }}>{children}</ReactMarkdown>
   );
+}
+
+function Seo({ title, description, path, image }) {
+  const url = `https://evergreenresilience.org${path}`;
+  return (
+    <>
+      <title>{title}</title>
+      <meta name="description" content={description} />
+      <link rel="canonical" href={url} />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={url} />
+      {image && <meta property="og:image" content={`https://evergreenresilience.org${image}`} />}
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+    </>
+  );
+}
+
+function JsonLd({ data }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
 }
 
 function Nav({ active }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
+  const [mobileProjectsOpen, setMobileProjectsOpen] = useState(false);
   useEffect(() => { const h = () => setScrolled(window.scrollY > 60); window.addEventListener("scroll", h); return () => window.removeEventListener("scroll", h); }, []);
   const navBg = scrolled ? C.bg : "transparent";
   const navBorder = scrolled ? `1px solid ${C.border}` : "none";
@@ -62,8 +88,23 @@ function Nav({ active }) {
             <span style={{ color: scrolled ? C.accent : C.accentLight }}>Evergreen</span> Resilience Institute
           </span>
         </div>
-        <div style={{ display: "flex", gap: 32 }} className="desktop-nav">
-          {SECTIONS.filter(s => s !== "home").map(s => (
+        <div style={{ display: "flex", gap: 32, alignItems: "flex-start" }} className="desktop-nav">
+          {SECTIONS.filter(s => s !== "home").map(s => s === "projects" ? (
+            <div key={s} style={{ position: "relative", paddingBottom: 12 }} onMouseEnter={() => setProjectsMenuOpen(true)} onMouseLeave={() => setProjectsMenuOpen(false)}>
+              <button onClick={() => scrollTo(s)} style={{ background: "none", border: "none", fontFamily: "'Instrument Sans', sans-serif", fontSize: 20, color: linkColor(s), fontWeight: active === s ? 600 : 400, cursor: "pointer", textTransform: "capitalize", padding: "4px 0", borderBottom: linkBorder(s), transition: "all 0.2s" }}>{s}</button>
+              {projectsMenuOpen && (
+                <div style={{ position: "absolute", top: "100%", left: 0, background: C.surface, border: `1px solid ${C.border}`, boxShadow: "0 12px 32px rgba(0,0,0,0.12)", minWidth: 260, padding: 8, zIndex: 1001 }}>
+                  {projects.map(p => (
+                    <Link key={p.slug} to={`/projects/${p.slug}/`} style={{ display: "block", padding: "10px 14px", fontFamily: "'Instrument Sans', sans-serif", fontSize: 14, color: C.ink, textDecoration: "none", whiteSpace: "nowrap" }}
+                      onMouseEnter={e => { e.currentTarget.style.background = C.accentPale; }}
+                      onMouseLeave={e => { e.currentTarget.style.background = "transparent"; }}>
+                      {p.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
             <button key={s} onClick={() => scrollTo(s)} style={{ background: "none", border: "none", fontFamily: "'Instrument Sans', sans-serif", fontSize: 20, color: linkColor(s), fontWeight: active === s ? 600 : 400, cursor: "pointer", textTransform: "capitalize", padding: "4px 0", borderBottom: linkBorder(s), transition: "all 0.2s" }}>{s}</button>
           ))}
         </div>
@@ -71,7 +112,22 @@ function Nav({ active }) {
       </div>
       {menuOpen && (
         <div style={{ background: C.surface, padding: "16px 48px 24px", display: "flex", flexDirection: "column", gap: 16, borderBottom: `1px solid ${C.border}` }}>
-          {SECTIONS.filter(s => s !== "home").map(s => (
+          {SECTIONS.filter(s => s !== "home").map(s => s === "projects" ? (
+            <div key={s}>
+              <button onClick={() => setMobileProjectsOpen(!mobileProjectsOpen)} style={{ background: "none", border: "none", color: C.inkMid, fontFamily: "'Instrument Sans', sans-serif", fontSize: 18, textTransform: "capitalize", cursor: "pointer", textAlign: "left", padding: "8px 0", borderBottom: `1px solid ${C.border}`, width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>{s}</span>
+                <span style={{ fontSize: 14, display: "inline-block", transform: mobileProjectsOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>▾</span>
+              </button>
+              {mobileProjectsOpen && (
+                <div style={{ display: "flex", flexDirection: "column", paddingLeft: 16 }}>
+                  <button onClick={() => { scrollTo("projects"); setMenuOpen(false); }} style={{ background: "none", border: "none", color: C.inkLight, fontFamily: "'Instrument Sans', sans-serif", fontSize: 15, cursor: "pointer", textAlign: "left", padding: "8px 0" }}>Overview</button>
+                  {projects.map(p => (
+                    <Link key={p.slug} to={`/projects/${p.slug}/`} onClick={() => setMenuOpen(false)} style={{ color: C.inkLight, fontFamily: "'Instrument Sans', sans-serif", fontSize: 15, textDecoration: "none", padding: "8px 0" }}>{p.title}</Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
             <button key={s} onClick={() => { scrollTo(s); setMenuOpen(false); }} style={{ background: "none", border: "none", color: C.inkMid, fontFamily: "'Instrument Sans', sans-serif", fontSize: 18, textTransform: "capitalize", cursor: "pointer", textAlign: "left", padding: "8px 0", borderBottom: `1px solid ${C.border}` }}>{s}</button>
           ))}
         </div>
@@ -129,34 +185,189 @@ const ST = ({ accent, rest }) => (
   </h2>
 );
 
+function HeroPanelLink({ s, children, style }) {
+  const common = { style: { textDecoration: "none", ...style } };
+  if (s.href.startsWith("/")) return <Link to={s.href} {...common}>{children}</Link>;
+  return <a href={s.href} target="_blank" rel="noopener noreferrer" {...common}>{children}</a>;
+}
+
 function Hero() {
   const [vis, setVis] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   useEffect(() => { setTimeout(() => setVis(true), 200); }, []);
+  useEffect(() => {
+    if (paused || userPaused) return;
+    const t = setInterval(() => setIdx(i => (i + 1) % heroPanel.length), 6500);
+    return () => clearInterval(t);
+  }, [paused, userPaused]);
+  const n = heroPanel.length;
   return (
-    <section id="home" style={{ minHeight: "100vh", backgroundImage: "url('/images/conifers_in_the_mist.jpg')", backgroundSize: "cover", backgroundPosition: "center", backgroundRepeat: "no-repeat", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", paddingTop: 80 }}>
-      <div style={{ position: "absolute", inset: 0, background: "rgba(10,20,15,0.52)" }} />
-      <div style={{ position: "relative", zIndex: 2, textAlign: "center", padding: "0 32px", maxWidth: 900, opacity: vis ? 1 : 0, transform: vis ? "translateY(0)" : "translateY(30px)", transition: "all 1.2s cubic-bezier(0.16,1,0.3,1)" }}>
-        <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, letterSpacing: "0.12em", color: "rgba(255,255,255,0.45)", marginBottom: 32 }}>{ui.hero.badge}</p>
-        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(40px,6vw,72px)", fontWeight: 400, color: "white", lineHeight: 1.1, marginBottom: 12 }}>
+    <section id="home" style={{ minHeight: "100vh", backgroundImage: "url('/images/conifers_in_the_mist.jpg')", backgroundSize: "cover", backgroundPosition: "center", display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", padding: "110px 0 80px" }}>
+      <div style={{ position: "absolute", inset: 0, background: "rgba(10,20,15,0.55)" }} />
+      <div style={{ position: "relative", zIndex: 2, textAlign: "center", padding: "0 32px", width: "100%", maxWidth: 980, opacity: vis ? 1 : 0, transform: vis ? "translateY(0)" : "translateY(30px)", transition: "all 1.2s cubic-bezier(0.16,1,0.3,1)" }}>
+        <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, letterSpacing: "0.12em", color: "rgba(255,255,255,0.55)", marginBottom: 28 }}>{ui.hero.badge}</p>
+        <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(36px,5.2vw,64px)", fontWeight: 400, color: "white", lineHeight: 1.1, marginBottom: 16 }}>
           <span style={{ color: C.accentLight }}>{ui.hero.h1AccentWord}</span> {ui.hero.h1Rest}
         </h1>
-        <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 16, color: "rgba(255,255,255,0.82)", lineHeight: 1.7, margin: "0 auto 40px" }}>{ui.hero.descLine1}<br />{ui.hero.descLine2}</p>
-        <div style={{ display: "flex", gap: 16, justifyContent: "center", flexWrap: "wrap" }}>
-          <button onClick={() => scrollTo("research")} style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", padding: "14px 32px", background: C.accent, border: "none", color: "white", cursor: "pointer" }}>{ui.hero.btnPrimary}</button>
-          <button onClick={() => scrollTo("contact")} style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", padding: "14px 32px", background: "none", border: "1.5px solid rgba(255,255,255,0.45)", color: "white", cursor: "pointer" }}>{ui.hero.btnSecondary}</button>
-        </div>
-        {siteInfo.affiliations?.length > 0 && (
-          <div style={{ marginTop: 56, display: "flex", gap: 32, justifyContent: "center", flexWrap: "wrap" }}>
-            {siteInfo.affiliations.map(a => <span key={a} style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, letterSpacing: "0.15em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)" }}>{a}</span>)}
+        <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 16, color: "rgba(255,255,255,0.82)", lineHeight: 1.7, margin: "0 auto 36px" }}>{ui.hero.descLine1}<br />{ui.hero.descLine2}</p>
+
+        <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} style={{ textAlign: "left", background: "rgba(255,255,255,0.97)", boxShadow: "0 20px 60px rgba(0,0,0,0.35)", overflow: "hidden" }}>
+          <div style={{ display: "flex", width: `${n * 100}%`, transform: `translateX(-${(idx * 100) / n}%)`, transition: "transform 0.9s cubic-bezier(0.16,1,0.3,1)" }}>
+            {heroPanel.map((s, i) => (
+              <div key={s.title} className="hero-panel-slide" aria-hidden={i !== idx} style={{ width: `${100 / n}%`, display: "grid", gridTemplateColumns: s.video ? "56% 1fr" : "42% 1fr", minHeight: 260 }}>
+                {s.video ? (
+                  <div style={{ background: "#1A1F18", display: "flex", alignItems: "center" }}>
+                    <video src={s.video} poster={s.poster} autoPlay muted loop playsInline preload="metadata" aria-label="Screen recording of the Freshwater Stocks dashboard" style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+                  </div>
+                ) : <div style={{ background: s.image ? `#e8ece6 url('${s.image}') ${s.pos || "center"}/${s.fit || "cover"} no-repeat` : "linear-gradient(135deg,#1A1F18,#2D6A4F)", display: "flex", alignItems: "flex-end", padding: s.image ? 0 : 24 }}>
+                  {!s.image && <span style={{ fontFamily: "'Playfair Display', serif", fontSize: 30, fontWeight: 700, color: C.accentLight, lineHeight: 1.1 }}>Freshwater<br /><span style={{ color: "white" }}>Stocks</span></span>}
+                </div>}
+                <div style={{ padding: "28px 32px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                  <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: C.accent, marginBottom: 10 }}>{s.tag} · {s.kicker}</span>
+                  <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 24, fontWeight: 700, color: C.ink, margin: "0 0 10px", lineHeight: 1.25 }}>{s.title}</h3>
+                  <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 14, color: C.inkMid, lineHeight: 1.7, margin: "0 0 18px" }}>{s.text}</p>
+                  <HeroPanelLink s={s} style={{ alignSelf: "flex-start", fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "white", background: C.accent, padding: "10px 20px" }}>{s.cta} →</HeroPanelLink>
+                </div>
+              </div>
+            ))}
           </div>
-        )}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 20px", borderTop: `1px solid ${C.border}` }}>
+            <div style={{ display: "flex", gap: 8 }}>
+              {heroPanel.map((s, i) => <button key={s.title} aria-label={`Show slide ${i + 1}`} onClick={() => setIdx(i)} style={{ width: i === idx ? 28 : 8, height: 8, borderRadius: 4, border: "none", padding: 0, cursor: "pointer", background: i === idx ? C.accent : C.borderStrong, transition: "all 0.4s" }} />)}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button aria-label={userPaused ? "Play slideshow" : "Pause slideshow"} onClick={() => setUserPaused(v => !v)} style={{ background: "none", border: `1px solid ${C.border}`, width: 32, height: 32, cursor: "pointer", color: C.inkMid }}>{userPaused ? "▶" : "❚❚"}</button>
+              <button aria-label="Previous" onClick={() => setIdx((idx + n - 1) % n)} style={{ background: "none", border: `1px solid ${C.border}`, width: 32, height: 32, cursor: "pointer", color: C.inkMid }}>←</button>
+              <button aria-label="Next" onClick={() => setIdx((idx + 1) % n)} style={{ background: "none", border: `1px solid ${C.border}`, width: 32, height: 32, cursor: "pointer", color: C.inkMid }}>→</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div style={{ position: "absolute", bottom: 40, left: "50%", transform: "translateX(-50%)", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, animation: "float 2s ease-in-out infinite" }}>
-        <span style={{ fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", fontFamily: "'Instrument Sans', sans-serif" }}>Scroll</span>
-        <div style={{ width: 1, height: 30, background: `linear-gradient(180deg, ${C.accentLight}, transparent)` }} />
-      </div>
-      <style>{`@keyframes float{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}`}</style>
+      <style>{`@media(max-width:768px){.hero-panel-slide{grid-template-columns:1fr!important}.hero-panel-slide>div:first-child{min-height:180px}}`}</style>
     </section>
+  );
+}
+
+function FreshwaterStocksFeature() {
+  const f = freshwaterStocks;
+  return (
+    <section id="freshwaterstocks" className="fs-feature" style={{ position: "relative", overflow: "hidden", background: C.ink, color: "white" }}>
+      <div className="fs-waves" aria-hidden="true" />
+      <div style={{ position: "relative", zIndex: 2, maxWidth: 1100, margin: "0 auto", padding: "110px 48px 80px", textAlign: "center" }}>
+        <span style={{ display: "inline-block", fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: "white", background: C.accent, padding: "6px 14px", marginBottom: 28 }}>{f.badge}</span>
+        <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: "clamp(34px,5.5vw,64px)", fontWeight: 700, lineHeight: 1.1, margin: "0 0 12px" }}>
+          <span style={{ color: C.accentLight }}>Freshwater</span> Stocks
+        </h2>
+        <p style={{ fontFamily: "'Playfair Display', serif", fontStyle: "italic", fontSize: "clamp(20px,2.6vw,30px)", color: "rgba(255,255,255,0.92)", margin: "0 0 24px" }}>{f.headline}</p>
+        <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 17, lineHeight: 1.7, color: "rgba(255,255,255,0.8)", maxWidth: 720, margin: "0 auto 36px" }}>{f.blurb}</p>
+        <a href={f.url} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", fontFamily: "'Instrument Sans', sans-serif", fontSize: 13, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", padding: "16px 36px", background: C.accent, color: "white", textDecoration: "none" }}>{f.button} →</a>
+      </div>
+      <style>{`
+        .fs-waves{position:absolute;inset:-20%;background:
+          radial-gradient(ellipse at 20% 30%, rgba(82,183,136,0.22), transparent 55%),
+          radial-gradient(ellipse at 80% 70%, rgba(45,106,79,0.45), transparent 55%);}
+      `}</style>
+    </section>
+  );
+}
+
+const NEWS_COLORS = { Conference: "#1d4e89", Community: C.accent, Publication: "#7a4e1d", Media: "#8a2f4f", Institute: "#555" };
+const fmtDate = (d) => {
+  const [y, m, day] = d.split("-");
+  if (!m) return y;
+  const mon = new Date(`${y}-${m}-01T00:00:00`).toLocaleString("en-CA", { month: "long" });
+  return day ? `${Number(day)} ${mon} ${y}` : `${mon} ${y}`;
+};
+
+function NewsBadge({ category }) {
+  const c = NEWS_COLORS[category] || C.accent;
+  return <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", color: c, border: `1px solid ${c}`, padding: "3px 10px" }}>{category}</span>;
+}
+
+function NewsText({ n, size = 22 }) {
+  const inner = (
+    <>
+      <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
+        <NewsBadge category={n.category} />
+        <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, color: C.inkLight }}>{fmtDate(n.date)}</span>
+      </div>
+      <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: size, fontWeight: 700, color: C.ink, margin: "0 0 10px", lineHeight: 1.25 }}>{n.title}</h3>
+      <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 14, color: C.inkMid, lineHeight: 1.7, margin: 0 }}>{n.summary}</p>
+    </>
+  );
+  return inner;
+}
+
+function NewsLink({ n, children }) {
+  if (n.link) return <a href={n.link} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none", color: "inherit" }}>{children}</a>;
+  if (n.project) return <Link to={`/projects/${n.project}/`} style={{ textDecoration: "none", color: "inherit" }}>{children}</Link>;
+  return <div>{children}</div>;
+}
+
+function NewsSection() {
+  const withImg = news.filter(n => n.image);
+  const idx = 0;
+  const rest = news.filter(n => !withImg.includes(n)).slice(0, 3);
+  return (
+    <Sec id="news" bg={C.bg}>
+      <SL text="News" />
+      <ST accent="Out and about:" rest="conferences, community, publications" />
+      <div className="news-feature" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 0, background: C.surface, border: `1px solid ${C.border}`, marginBottom: 32 }}>
+        <div style={{ position: "relative", minHeight: 340, overflow: "hidden", background: "#e8ece6" }}> <img src={withImg[idx].image} alt={withImg[idx].title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: withImg[idx].fit || "cover", objectPosition: withImg[idx].pos || "center" }} />
+        </div>
+        <div style={{ padding: 36, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+          <div>
+            <NewsLink n={withImg[idx]}><NewsText n={withImg[idx]} size={24} /></NewsLink>
+          </div>
+        </div>
+      </div>
+      <div className="news-rest" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 24, marginBottom: 32 }}>
+        {rest.map(n => (
+          <NewsLink key={n.title} n={n}>
+            <div style={{ background: C.surface, borderTop: `3px solid ${NEWS_COLORS[n.category] || C.accent}`, padding: 24, height: "100%", boxSizing: "border-box" }}><NewsText n={n} size={17} /></div>
+          </NewsLink>
+        ))}
+      </div>
+      <Link to="/news/" style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "white", background: C.accent, padding: "12px 24px", textDecoration: "none" }}>All news →</Link>
+      <style>{`
+        @media(max-width:768px){.news-feature{grid-template-columns:1fr!important}.news-rest{grid-template-columns:1fr!important}}
+      `}</style>
+    </Sec>
+  );
+}
+
+function NewsPage() {
+  const [cat, setCat] = useState("All");
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  const cats = ["All", ...Array.from(new Set(news.map(n => n.category)))];
+  const shown = news.filter(n => cat === "All" || n.category === cat);
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", color: C.ink }}>
+      <Seo title={`News — ${siteInfo.name}`} description="Conferences, community engagement, publications and media from the Evergreen Resilience Institute." path="/news/" />
+      <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+      <ProjectNav />
+      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "130px 48px 80px" }}>
+        <SL text="News" />
+        <ST accent="ERI" rest="in the world" />
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 40 }}>
+          {cats.map(c => <button key={c} onClick={() => setCat(c)} style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", padding: "8px 18px", cursor: "pointer", border: `1px solid ${cat === c ? C.accent : C.border}`, background: cat === c ? C.accent : C.surface, color: cat === c ? "white" : C.inkMid }}>{c}</button>)}
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          {shown.map(n => (
+            <NewsLink key={n.title} n={n}>
+              <div className="news-row" style={{ display: "grid", gridTemplateColumns: n.image ? "260px 1fr" : "1fr", background: C.surface, border: `1px solid ${C.border}` }}>
+                {n.image && <div style={{ height: 200, background: "#e8ece6" }}><img src={n.image} alt={n.title} style={{ width: "100%", height: "100%", objectFit: n.fit || "cover", objectPosition: n.pos || "center", display: "block" }} /></div>}
+                <div style={{ padding: 28 }}><NewsText n={n} size={20} /></div>
+              </div>
+            </NewsLink>
+          ))}
+        </div>
+      </div>
+      <Footer />
+      <style>{`@media(max-width:768px){.news-row{grid-template-columns:1fr!important}}`}</style>
+    </div>
   );
 }
 
@@ -232,20 +443,25 @@ function ProjectsSection() {
         {projects.map((p, i) => {
           const sc = STATUS_COLORS[p.status] || STATUS_COLORS["Active"];
           return (
-            <Link key={p.slug} to={`/projects/${p.slug}`} style={{ textDecoration: "none", display: "block" }}>
-              <div style={{ background: C.bg, padding: 36, borderTop: `3px solid ${i < 2 ? C.accent : C.accentLight}`, height: "100%", boxSizing: "border-box", transition: "box-shadow 0.3s, transform 0.3s", cursor: "pointer" }}
+            <Link key={p.slug} to={`/projects/${p.slug}/`} style={{ textDecoration: "none", display: "block" }}>
+              <div style={{ background: C.bg, borderTop: `3px solid ${i < 2 ? C.accent : C.accentLight}`, height: "100%", boxSizing: "border-box", transition: "box-shadow 0.3s, transform 0.3s", cursor: "pointer", overflow: "hidden" }}
                 onMouseEnter={e => { e.currentTarget.style.boxShadow = `0 8px 32px rgba(45,106,79,0.12)`; e.currentTarget.style.transform = "translateY(-2px)"; }}
                 onMouseLeave={e => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "translateY(0)"; }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
-                  <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: C.inkLight }}>{p.num}</span>
-                  <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: sc.color, padding: "3px 10px", border: `1px solid ${sc.border}`, background: sc.bg }}>{p.status}</span>
+                {p.photos?.[0]?.src && (
+                  <img src={p.photos[0].src} alt={p.photos[0].caption || p.title} style={{ width: "100%", height: 200, objectFit: p.photos[0].fit || "cover", background: "#e8ece6", objectPosition: p.photos[0].pos || "center", display: "block" }} />
+                )}
+                <div style={{ padding: 36 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
+                    <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase", color: C.inkLight }}>{p.num}</span>
+                    <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: sc.color, padding: "3px 10px", border: `1px solid ${sc.border}`, background: sc.bg }}>{p.status}</span>
+                  </div>
+                  <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: C.ink, margin: "0 0 12px", lineHeight: 1.2 }}>{p.title}</h3>
+                  <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 14, color: C.inkMid, lineHeight: 1.6, margin: "0 0 20px" }}>{p.tagline}</p>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
+                    {p.tags.slice(0, 3).map(t => <span key={t} style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: C.accent, padding: "3px 10px", border: `1px solid ${C.accentLight}`, background: C.accentPale }}>{t}</span>)}
+                  </div>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, fontWeight: 600, textTransform: "uppercase", color: "white", letterSpacing: "0.08em", padding: "10px 20px", background: C.accent }}>View Project →</span>
                 </div>
-                <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: 22, fontWeight: 700, color: C.ink, margin: "0 0 12px", lineHeight: 1.2 }}>{p.title}</h3>
-                <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 14, color: C.inkMid, lineHeight: 1.6, margin: "0 0 20px" }}>{p.tagline}</p>
-                <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 20 }}>
-                  {p.tags.slice(0, 3).map(t => <span key={t} style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: C.accent, padding: "3px 10px", border: `1px solid ${C.accentLight}`, background: C.accentPale }}>{t}</span>)}
-                </div>
-                <span style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, fontWeight: 600, color: C.accent, letterSpacing: "0.05em" }}>View Project →</span>
               </div>
             </Link>
           );
@@ -378,6 +594,19 @@ function ProjectPage() {
 
   return (
     <div style={{ background: C.bg, minHeight: "100vh", color: C.ink }}>
+      <Seo
+        title={`${project.title} — ${siteInfo.name}`}
+        description={project.tagline}
+        path={`/projects/${project.slug}/`}
+        image={project.photos?.[0]?.src}
+      />
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "ResearchProject",
+        name: project.title,
+        description: project.tagline,
+        url: `https://evergreenresilience.org/projects/${project.slug}/`,
+      }} />
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
       <ProjectNav />
 
@@ -406,6 +635,22 @@ function ProjectPage() {
             <div style={{ marginTop: 8 }}>
               <MD>{project.description}</MD>
             </div>
+
+            {/* Photos */}
+            {project.photos?.length > 0 && (
+              <div style={{ marginTop: 40 }}>
+                {project.photos.map((photo, i) => (
+                  <div key={i} style={{ marginBottom: 32 }}>
+                    <img
+                      src={photo.src}
+                      alt={photo.caption}
+                      style={{ width: "100%", display: "block", border: `1px solid ${C.border}` }}
+                    />
+                    <p style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, color: C.inkLight, lineHeight: 1.6, margin: "8px 0 0", fontStyle: "italic" }}>{photo.caption}</p>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Related publications */}
             {relatedPubs.length > 0 && (
@@ -463,6 +708,23 @@ function ProjectPage() {
   );
 }
 
+function ProjectsIndex() {
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", color: C.ink }}>
+      <Seo
+        title={`Projects — ${siteInfo.name}`}
+        description="All research projects at the Evergreen Resilience Institute."
+        path="/projects/"
+      />
+      <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+      <ProjectNav />
+      <div style={{ paddingTop: 80 }}><ProjectsSection /></div>
+      <Footer />
+    </div>
+  );
+}
+
 function MainSite() {
   const [active, setActive] = useState("home");
   useEffect(() => {
@@ -475,20 +737,35 @@ function MainSite() {
   }, []);
   return (
     <div style={{ background: C.bg, minHeight: "100vh", color: C.ink }}>
+      <Seo
+        title={`${siteInfo.name} — ${siteInfo.tagline}`}
+        description="Where frontier science meets community resilience. An independent research institution advancing AI-driven Earth observation and climate resilience."
+        path="/"
+      />
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: siteInfo.name,
+        url: "https://evergreenresilience.org/",
+        description: "Where frontier science meets community resilience. An independent research institution advancing AI-driven Earth observation and climate resilience.",
+        sameAs: (contact.socialLinks || []).map(s => s.url),
+      }} />
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
       <Nav active={active} />
-      <Hero /><About /><Research /><ProjectsSection /><TeamSection /><Contact /><Footer />
+      <Hero /><FreshwaterStocksFeature /><About /><Research /><ProjectsSection /><NewsSection /><TeamSection /><Contact /><Footer />
     </div>
   );
 }
 
 export default function App() {
   return (
-    <HashRouter>
+    <BrowserRouter>
       <Routes>
         <Route path="/" element={<MainSite />} />
+        <Route path="/projects" element={<ProjectsIndex />} />
+        <Route path="/news" element={<NewsPage />} />
         <Route path="/projects/:slug" element={<ProjectPage />} />
       </Routes>
-    </HashRouter>
+    </BrowserRouter>
   );
 }
