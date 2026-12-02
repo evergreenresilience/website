@@ -479,13 +479,13 @@ export const heroPanel = [
   {
     tag: "Community", kicker: "Bow River Basin",
     title: "Bow River AI Network (BRAIN)",
-    text: "Presented the satellite-observed state of the Bow River Basin at the Bow River Basin Council Science Forum, 6 May 2026.",
+    text: "A comprehensive decision support system based on cutting edge science, satellites, field observations, and AI.",
     image: "/images/hero_brbc_forum_2026.jpg", pos: "center 40%",
     href: "/projects/brain/", cta: "BRAIN project",
   },
   {
     tag: "News", kicker: "All of it",
-    title: "Conferences, community, publications",
+    title: "ERI in the World",
     text: "What ERI has been up to, in one place.",
     image: "/images/hero_conifers_in_the_mist.jpg", pos: "center",
     href: "/news/", cta: "Read the news",
@@ -508,13 +508,13 @@ export const freshwaterStocks = {
 // Add new items at the TOP. date: ISO "YYYY-MM-DD" or "YYYY-MM" or "YYYY".
 // category: "Conference" | "Community" | "Publication" | "Media" | "Institute"
 // Only list things that happened. image/link are optional.
-export const news = [
+const newsUnsorted = [
   {
     date: "2026-08-26",
     category: "Conference",
     title: "Panelist at Stockholm World Water Week",
     summary:
-      "ERI's Hrishi Chandanpurkar spoke as a panelist at World Water Week, Stockholm, 23-27 August 2026 (theme: Water for People and Progress).",
+      "ERI spoke as a panelist at World Water Week, Stockholm, 23-27 August 2026 (theme: Water for People and Progress).",
     image: "/images/wwweek_2026_b.jpg",
     pos: "center 35%",
   },
@@ -523,7 +523,7 @@ export const news = [
     category: "Conference",
     title: "At the WISE and Arizona State University booth, Stockholm World Water Week",
     summary:
-      "ERI's Hrishi Chandanpurkar at the Water Innovations for a Sustainable Earth (WISE) exhibit at World Water Week, Stockholm, 23-27 August 2026.",
+      "ERI at the Water Innovations for a Sustainable Earth (WISE) exhibit at World Water Week, Stockholm, 23-27 August 2026.",
     image: "/images/wwweek_2026_a.jpg",
   },
   {
@@ -531,7 +531,7 @@ export const news = [
     category: "Community",
     title: "Mentoring students at the NASA Space Apps Challenge, Calgary",
     summary:
-      "ERI's Hrishi Chandanpurkar mentored student teams at the NASA Space Apps Challenge, Calgary chapter.",
+      "ERI mentored student teams at the NASA Space Apps Challenge, Calgary chapter.",
     image: "/images/nasa_space_apps_calgary_2026.jpg",
   },
   {
@@ -543,7 +543,7 @@ export const news = [
     link: "https://www.bloomberg.com/opinion/articles/2026-11-12/the-colorado-river-s-problems-run-too-deep-for-el-nino-to-solve",
   },
   {
-    date: "2026",
+    date: "2026-09",
     category: "Media",
     title: "Quoted in Live Science on where humans are adding and removing fresh water",
     summary:
@@ -553,7 +553,7 @@ export const news = [
   {
     date: "2026-08-29",
     category: "Community",
-    title: "A salsify, a hawkweed and two small botanists",
+    title: "Nature journaling outreach to build resilient communities",
     summary:
       "A nature-journaling field page from Tuscany, Calgary: is it a sow thistle or a hawkweed? The questions, and a five- and a two-year-old's contributions, are all on the page.",
     image: "/images/nature_journal_plein_air.jpg",
@@ -586,24 +586,28 @@ export const news = [
       "The Evergreen Resilience Institute is registered as an independent not-for-profit under the Canada Not-for-profit Corporations Act.",
   },
   {
-    date: "2026",
+    date: "2026-03-24",
     category: "Publication",
     title: "Key natural influences on groundwater storage changes in Central and Southern Arizona",
-    summary: "Nature Scientific Reports, with ERI's Hrishi Chandanpurkar as co-author.",
+    summary: "Nature Scientific Reports.",
     link: "https://doi.org/10.1038/s41598-026-44132-0",
   },
   {
-    date: "2025",
+    date: "2025-11-04",
     category: "Publication",
     title: "Continental Drying: A Threat to Our Common Future",
-    summary: "World Bank policy report with ERI's Hrishi Chandanpurkar as co-author.",
+    summary: "World Bank policy report.",
     link: "https://www.worldbank.org/continentaldrying",
   },
   {
-    date: "2025",
+    date: "2025-07-25",
     category: "Publication",
     title: "Unprecedented continental drying, shrinking freshwater availability, and increasing land contributions to sea level rise",
     summary: "Science Advances 11, eadx0298.",
     link: "https://doi.org/10.1126/sciadv.adx0298",
   },
 ];
+
+// Newest first; "YYYY" or "YYYY-MM" dates sort as the start of the period.
+const sortKey = (d) => d.padEnd(10, "-00").slice(0, 10).replace(/-$/, "");
+export const news = [...newsUnsorted].sort((a, b) => (sortKey(b.date) > sortKey(a.date) ? 1 : sortKey(b.date) < sortKey(a.date) ? -1 : 0));

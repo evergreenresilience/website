@@ -275,10 +275,10 @@ function FreshwaterStocksFeature() {
 
 const NEWS_COLORS = { Conference: "#1d4e89", Community: C.accent, Publication: "#7a4e1d", Media: "#8a2f4f", Institute: "#555" };
 const fmtDate = (d) => {
-  const [y, m, day] = d.split("-");
+  const [y, m] = d.split("-");
   if (!m) return y;
   const mon = new Date(`${y}-${m}-01T00:00:00`).toLocaleString("en-CA", { month: "long" });
-  return day ? `${Number(day)} ${mon} ${y}` : `${mon} ${y}`;
+  return `${mon} ${y}`;
 };
 
 function NewsBadge({ category }) {
@@ -313,7 +313,7 @@ function NewsSection() {
   return (
     <Sec id="news" bg={C.bg}>
       <SL text="News" />
-      <ST accent="Out and about:" rest="conferences, community, publications" />
+      <ST accent="ERI" rest="in the World" />
       <div className="news-feature" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 0, background: C.surface, border: `1px solid ${C.border}`, marginBottom: 32 }}>
         <div style={{ position: "relative", minHeight: 340, overflow: "hidden", background: "#e8ece6" }}> <img src={withImg[idx].image} alt={withImg[idx].title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: withImg[idx].fit || "cover", objectPosition: withImg[idx].pos || "center" }} />
         </div>
@@ -350,7 +350,7 @@ function NewsPage() {
       <ProjectNav />
       <div style={{ maxWidth: 1000, margin: "0 auto", padding: "130px 48px 80px" }}>
         <SL text="News" />
-        <ST accent="ERI" rest="in the world" />
+        <ST accent="ERI" rest="in the World" />
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 40 }}>
           {cats.map(c => <button key={c} onClick={() => setCat(c)} style={{ fontFamily: "'Instrument Sans', sans-serif", fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", padding: "8px 18px", cursor: "pointer", border: `1px solid ${cat === c ? C.accent : C.border}`, background: cat === c ? C.accent : C.surface, color: cat === c ? "white" : C.inkMid }}>{c}</button>)}
         </div>
