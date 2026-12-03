@@ -313,24 +313,27 @@ We are building a near-real-time, global-to-local water cycle monitoring system 
   {
     slug: "brain",
     num: "02",
-    title: "Bow River Basin AI Network (BRAIN)",
+    title: "Bow River AI Network (BRAIN)",
     tagline:
-      "A community digital twin of the Bow River Basin powered by sovereign, local AI",
+      "A comprehensive decision support system based on cutting edge science, satellites, field observations, and AI.",
     status: "Active",
     leads: ["Hrishi Chandanpurkar", "Juhi Huda"],
     description: `
-The Bow River Basin, our local watershed, is one of Canada’s most intensively managed and climate-sensitive watersheds, which hosts several cities (including Calgary) and rural municipalities, and supports significant agricultural irrigation, municipal water supply, industry, recreation, and ecologically sensitive headwater regions. It faces pressing challenges involving increasing demand, climate-induced changes in the hydrologic systems, such as increased variability, declining snowpacks, and groundwater stores.
+BRAIN is a decision support system for water resources management in the Bow River basin. It combines ground observations, satellite data and physics-based models using AI/ML, and is shaped by stakeholder input. It estimates hard-to-observe variables such as groundwater at near-real-time scales, supports interactive analysis, and generates "what-if" scenarios.
 
-**What we're doing:**
+The intended users are producers, irrigation districts, not-for-profit organizations, insurance and risk-based organizations, and government agencies. Example questions it can address:
+- How has the Bow basin responded to previous El Niños?
+- What does the summer look like for my farm?
+- The Elbow streamgauge just recorded the third-highest daily value in 50 years. How much flooding can Calgary expect if it records a 20% higher value tomorrow?
+- How much will food, energy and water demand increase if Alberta's population grows by 50% over three decades?
 
-The Bow River Basin AI Network (BRAIN) is a local-first AI agent built around a community-scale digital twin of the Bow River Basin. A prototype was demonstrated at the Bow River Basin Council Science Forum in May 2026. In addition to addressing user queries, BRAIN provides realistic future scenarios based on any narrative the user provides.
+**The gap:**
 
-**This involves:**
-- Building the Bow River Digital Twin (BRDT) applying novel, state-of-the-art AI/ML approaches. Using multiple data sources, BRDT provides a consistent, near-real-time state of the water cycle across the basin.
-- Building AI/ML models trained for drought prediction, flood risk, and long-term water availability projections specific to the Bow River Basin
-- Building an AI agent that runs on a minimally spec'ed laptop/ desktop, and uses free, open-source AI, and provides curated guidance to stakeholders about the basin. For example, it can answer questions such as "Will there be an El Niño this year? How does the basin respond to one?", "What made the 2013 floods so catastrophic?". The AI agent also generates interactive plots to supplement its answer.
-- Co-developing tools with Indigenous communities, municipalities, agricultural users, and conservation organizations across the basin
+Alberta has an extensive observation network: precipitation, streamgauges, wells, reservoir levels, snow pillows and water-use data. These are accurate but describe single points. Satellites give spatially consistent coverage at coarse resolution and with biases. Models project into the future but are limited by our understanding of the processes. Understanding the health of a basin takes several disciplines, and advances in each often stay in their own silo. BRAIN connects field observations, satellites, physics-based models, AI/ML models and water demand data into one picture of the basin's water supply and demand, and how both are changing.
 
+**Local, private AI:**
+
+In addition to AI/ML methods being the glue that holds the whole system together, LLM-based AI is used to provide a retrieval-based chat interface that answers questions from highly curated, human-verified materials on the Bow River Basin, plots interactive visualizations, and performs analysis. The whole system runs on a mini personal computer and needs only a periodic internet connection, so AI use can stay private and offline.
     `,
     tags: [
       "Digital Twins",
@@ -487,7 +490,7 @@ export const heroPanel = [
     tag: "News", kicker: "All of it",
     title: "ERI in the World",
     text: "What ERI has been up to, in one place.",
-    image: "/images/hero_conifers_in_the_mist.jpg", pos: "center",
+    image: "/images/hero_wwweek_2026_entrance.jpg", pos: "center 55%",
     href: "/news/", cta: "Read the news",
   },
 ];
@@ -533,6 +536,7 @@ const newsUnsorted = [
     summary:
       "ERI mentored student teams at the NASA Space Apps Challenge, Calgary chapter.",
     image: "/images/nasa_space_apps_calgary_2026.jpg",
+    credit: "Thulia Hsu",
   },
   {
     date: "2026-11-12",

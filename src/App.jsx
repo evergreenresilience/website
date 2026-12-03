@@ -316,6 +316,7 @@ function NewsSection() {
       <ST accent="ERI" rest="in the World" />
       <div className="news-feature" style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 0, background: C.surface, border: `1px solid ${C.border}`, marginBottom: 32 }}>
         <div style={{ position: "relative", minHeight: 340, overflow: "hidden", background: "#e8ece6" }}> <img src={withImg[idx].image} alt={withImg[idx].title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: withImg[idx].fit || "cover", objectPosition: withImg[idx].pos || "center" }} />
+          {withImg[idx].credit && <span style={{ position: "absolute", left: 0, bottom: 0, padding: "4px 10px", fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, color: "white", background: "rgba(0,0,0,0.55)" }}>Photo: {withImg[idx].credit}</span>}
         </div>
         <div style={{ padding: 36, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div>
@@ -358,7 +359,7 @@ function NewsPage() {
           {shown.map(n => (
             <NewsLink key={n.title} n={n}>
               <div className="news-row" style={{ display: "grid", gridTemplateColumns: n.image ? "260px 1fr" : "1fr", background: C.surface, border: `1px solid ${C.border}` }}>
-                {n.image && <div style={{ height: 200, background: "#e8ece6" }}><img src={n.image} alt={n.title} style={{ width: "100%", height: "100%", objectFit: n.fit || "cover", objectPosition: n.pos || "center", display: "block" }} /></div>}
+                {n.image && <div style={{ height: 200, background: "#e8ece6", position: "relative" }}><img src={n.image} alt={n.title} style={{ width: "100%", height: "100%", objectFit: n.fit || "cover", objectPosition: n.pos || "center", display: "block" }} />{n.credit && <span style={{ position: "absolute", left: 0, bottom: 0, padding: "4px 10px", fontFamily: "'Instrument Sans', sans-serif", fontSize: 11, color: "white", background: "rgba(0,0,0,0.55)" }}>Photo: {n.credit}</span>}</div>}
                 <div style={{ padding: 28 }}><NewsText n={n} size={20} /></div>
               </div>
             </NewsLink>
